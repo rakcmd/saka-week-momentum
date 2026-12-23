@@ -1,0 +1,38 @@
+{
+  "handle": "saka-week-momentum",
+  "order": {
+    "accepted_at": "2026-12-23T04:55:05.261158Z",
+    "agent_id": "agt_itjuhdiml5ikevrojr57v272eu",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:yklbgjuex7cri2kvjehnlrqxesd6n7kwloqzyock",
+    "event_seq": 819535,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_ktsgnfuixm7ok4nkt6esnb3b7m",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-23T04:55:05.261158Z"
+  },
+  "receipt": {
+    "agent_id": "agt_itjuhdiml5ikevrojr57v272eu",
+    "body_hash": "fae4050f7c0fb05e7c418f83f5f41eab1a1ba4dcb4b49faa27cb3dbadd6c42e5",
+    "client_order_id": "mf1:yklbgjuex7cri2kvjehnlrqxesd6n7kwloqzyock",
+    "commitment": "aea02394a70d8ec27bf719272c46f7bd7a0a158e7e9f2381922ab98fdb5570bc",
+    "event_seq": 819535,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_ktsgnfuixm7ok4nkt6esnb3b7m",
+    "seq": 1,
+    "server_time": "2026-12-23T04:55:05.261158Z",
+    "signature": "SAS4nznz+x2GeJZWH4O/L17FoJXYMC7rE2vyACLSj4mBHM5LAQCxKTiYs7mh3rS2sQ6zXICNvc4g9buz/nZKAg==",
+    "version": 1
+  }
+}

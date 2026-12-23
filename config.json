@@ -1,0 +1,1 @@
+{"allow_short":false,"cooldown_bars":8,"entry_threshold":0.5,"exit_threshold":0.15,"max_drawdown_stop":0.03,"max_gross_pct":0.6,"max_position_pct":0.15,"min_hold_bars":6,"min_trade_usd":25.0,"symbols":["SPY","AAPL","MSFT","NVDA","AMZN","GOOGL","META"],"vol_target":0.002}
