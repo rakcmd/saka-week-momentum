@@ -181,6 +181,32 @@ class MomentumStrategy:
                 gross += notional
         return intents
 
+    def exposure_report(self, equity: float, prices: dict[str, float]) -> dict:
+        """Snapshot of live exposure for the session log.
+
+        Reports gross notional, the largest single-symbol share of
+        equity, how many symbols currently hold a position, and
+        whether the drawdown halt has tripped. The runner prints
+        this once per cycle so a human reviewing the session can
+        see concentration building before it becomes a problem,
+        without the strategy itself acting on the report.
+        """
+        notionals = {
+            sym: abs(st.position_qty * prices.get(sym, 0.0))
+            for sym, st in self.states.items()
+            if st.position_qty != 0.0
+        }
+        gross = sum(notionals.values())
+        largest = max(notionals.values(), default=0.0)
+        return {
+            "gross_usd": round(gross, 2),
+            "gross_pct": round(gross / equity, 4) if equity > 0 else 0.0,
+            "largest_pct": round(largest / equity, 4) if equity > 0 else 0.0,
+            "open_symbols": len(notionals),
+            "halted": self.halted,
+            "drawdown": round(self.drawdown(equity), 4),
+        }
+
     def apply_fill(self, symbol: str, side: str, qty: float, price: float) -> None:
         st = self.states[symbol]
         signed = qty if side == "buy" else -qty

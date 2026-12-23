@@ -86,6 +86,21 @@ def fetch_prices(symbols: list[str], kind: str) -> dict[str, float]:
     return stock_prices(symbols)
 
 
+def basket_coverage(symbols: list[str], prices: dict[str, float]) -> float:
+    """Fraction of the basket with a usable fresh price.
+
+    The live loop uses this as a data-quality gate: when Yahoo
+    throttles or a symbol halts, coverage drops and the loop can
+    log the degradation instead of silently trading a partial
+    basket as if it were complete. Returns 1.0 for an empty
+    basket so callers never divide by zero on a bad config.
+    """
+    if not symbols:
+        return 1.0
+    fresh = sum(1 for s in symbols if prices.get(s, 0.0) > 0)
+    return fresh / len(symbols)
+
+
 def stock_history(symbol: str) -> list[float]:
     """Intraday 5m closes for warmup seeding (empty on failure)."""
     try:
