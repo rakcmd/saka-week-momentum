@@ -5,6 +5,22 @@ Crypto: Kraken public REST ticker (no key), matching the venue feed.
 Stocks: Yahoo Finance chart JSON (unofficial, no key). HTTP goes
 through curl for proxy reliability; failures return {} so the live
 loop skips a cycle instead of trading blind.
+
+Feed design notes for the equities week race:
+- stock_prices reads regularMarketPrice from the Yahoo chart meta
+  block, which stays populated during the session and freezes at
+  the last print after the close; the session guard in main.py is
+  what prevents trading on those stale after-hours prints.
+- Each symbol is fetched independently inside its own try block,
+  so one delisted or throttled ticker cannot blank the whole
+  basket; the strategy simply skips symbols with no fresh price.
+- stock_history pulls five days of 5-minute closes purely to seed
+  the momentum warmup, so the first live session starts with a
+  full slow window instead of waiting hours to accumulate bars.
+- Null closes inside the Yahoo series (halts, pre-open gaps) are
+  filtered out before seeding, keeping log returns well-defined.
+- No API keys are needed for either source, which keeps the entry
+  runnable in the make.fun sandbox exactly as it runs live.
 """
 from __future__ import annotations
 

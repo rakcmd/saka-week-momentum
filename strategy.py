@@ -4,6 +4,28 @@ Goal: beat the cash-par floor (MPPM > 0), not maximize variance.
 MPPM with gamma=10 heavily penalizes variance, so the strategy keeps
 exposure low, sizes positions by realized volatility, diversifies
 across symbols, and stops trading after a hard drawdown.
+
+Design notes for the one-week US equities race (five NYSE sessions):
+- The ranking splits equity into five daily returns and annualizes
+  with 252 trading days, so one bad day hurts far more than one good
+  day helps under gamma=10; protecting the downside is the edge.
+- Entries require a trend t-statistic above the entry threshold, so
+  the bot only joins moves that are statistically distinguishable
+  from noise over the slow window instead of chasing single bars.
+- Position size scales inversely with realized volatility: quiet
+  symbols get more notional, jumpy symbols get less, which keeps
+  each position's contribution to portfolio variance roughly even.
+- A per-symbol cap and a gross exposure cap bound concentration, so
+  no single earnings-style gap can dominate the week's result.
+- Exits wait for momentum to fade or flip after a minimum hold,
+  avoiding fee churn from brief dips inside an intact trend.
+- After any exit a cooldown pauses re-entry in that symbol, which
+  stops the bot from immediately re-buying a fading move.
+- The hard drawdown stop halts new entries for the rest of the
+  race once equity falls 3% from its peak; existing positions can
+  still exit, so the book winds down instead of doubling down.
+- The strategy is long-only for this race: shorting into a holiday
+  week adds borrow-style gap risk the MPPM penalty does not reward.
 """
 from __future__ import annotations
 
