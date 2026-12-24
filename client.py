@@ -9,8 +9,11 @@ Every race order is tagged client_order_id = mf1.<commit8>.<n> with
 a persistent counter (state file outside the repo) so restarts never
 reuse an id and the tagged share stays >= 80% of accepted orders.
 Orders: POST /v1/orders, qty as decimal string, type market,
-time_in_force day. Venue caps: opening orders above 25% of equity
-are rejected; 60 orders/min/key.
+time_in_force day. The official starter requires asset_class
+"stock" on every order; omitting it rejects the order silently
+from the caller's side (sessions 1-2 placed 569 attempts, zero
+accepted). Venue caps: opening orders above 25% of equity are
+rejected; 60 orders/min/key.
 """
 from __future__ import annotations
 
@@ -95,6 +98,7 @@ class PredictedClient:
         coid = self.next_client_order_id()
         payload = {
             "symbol": symbol,
+            "asset_class": "stock",
             "side": side,
             "qty": f"{qty:.8f}".rstrip("0").rstrip("."),
             "type": order_type,

@@ -103,9 +103,21 @@ def stock_session_open(client: PredictedClient) -> bool:
     return current_session(datetime.now(timezone.utc)) is not None
 
 
+def _items(resp: dict, key: str) -> list:
+    """List payloads arrive under "items" (official starter shape
+    for /v1/positions); accept the named key too so a shape change
+    degrades to empty instead of crashing the loop."""
+    if not isinstance(resp, dict):
+        return []
+    rows = resp.get("items")
+    if not isinstance(rows, list):
+        rows = resp.get(key)
+    return rows if isinstance(rows, list) else []
+
+
 def count_window_fills(client: PredictedClient) -> int:
     try:
-        fills = client.get_fills().get("fills", [])
+        fills = _items(client.get_fills(), "fills")
     except Exception:
         return 0
     return sum(1 for f in fills if f.get("asset_class", "stock") == "stock")
@@ -148,7 +160,7 @@ def run_live() -> None:  # pragma: no cover - exercised only with live credentia
             try:
                 acct = client.get_account()
                 equity = float(acct.get("equity", equity))
-                for pos in client.get_positions().get("positions", []):
+                for pos in _items(client.get_positions(), "positions"):
                     sym = pos.get("symbol")
                     if sym in strat.states:
                         strat.states[sym].position_qty = float(pos.get("qty", 0))
@@ -157,8 +169,9 @@ def run_live() -> None:  # pragma: no cover - exercised only with live credentia
             for intent in strat.decide(equity, prices):
                 try:
                     client.place_order(intent.symbol, intent.side, intent.qty)
-                except Exception:
-                    pass
+                except Exception as exc:  # log, never swallow silently
+                    print(f"order failed {intent.symbol} {intent.side}: {exc}",
+                          file=sys.stderr, flush=True)
             # Basket fallback: past mid-session, top up fills so the
             # window_fills >= 10 gate is met even in a flat tape.
             elapsed_frac = (now - start).total_seconds() / (end - start).total_seconds()
@@ -171,12 +184,13 @@ def run_live() -> None:  # pragma: no cover - exercised only with live credentia
                         try:
                             client.place_order(sym, "buy", qty)
                             fallback_bought.add(sym)
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            print(f"fallback buy failed {sym}: {exc}",
+                                  file=sys.stderr, flush=True)
             # Flatten fallback positions into the close.
             if minutes_left <= 10 and fallback_bought:
                 try:
-                    for pos in client.get_positions().get("positions", []):
+                    for pos in _items(client.get_positions(), "positions"):
                         sym = pos.get("symbol")
                         qty = float(pos.get("qty", 0))
                         if sym in fallback_bought and qty > 0:
