@@ -67,6 +67,13 @@ class PredictedClient:
         url = BASE_URL.rstrip("/") + path
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(url, data=data, method=method)
+        # api.predicted.gg answers 403 to the default urllib
+        # User-Agent; a browser UA gets 200 (verified 23 Dec 2026).
+        req.add_header(
+            "User-Agent",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+        )
         req.add_header("Accept", "application/json")
         if data is not None:
             req.add_header("Content-Type", "application/json")

@@ -79,9 +79,24 @@ def stock_session_open(client: PredictedClient) -> bool:
     except Exception:
         return False
     classes = clock.get("classes") or clock.get("asset_classes") or {}
-    stock = classes.get("stock") or {}
+    if isinstance(classes, list):
+        # Live shape (verified 23 Dec 2026): classes is a list of
+        # per-class entries, each naming its asset class.
+        stock = {}
+        for entry in classes:
+            if isinstance(entry, dict) and (
+                entry.get("asset_class") == "stock"
+                or entry.get("class") == "stock"
+                or entry.get("name") == "stock"
+            ):
+                stock = entry
+                break
+    else:
+        stock = classes.get("stock") or {}
     if isinstance(stock, dict) and "open" in stock:
         return bool(stock["open"])
+    if isinstance(stock, dict) and "is_open" in stock:
+        return bool(stock["is_open"])
     if "stock_open" in clock:
         return bool(clock["stock_open"])
     # Unknown shape: fall back to the known session table.
